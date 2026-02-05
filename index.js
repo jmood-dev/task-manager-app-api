@@ -5,10 +5,12 @@ const app = express()
 
 const taskRoutes = require('./src/routes/task')
 const authenicationRoutes = require('./src/routes/authentication')
+const userRoutes = require('./src/routes/user')
 
 app.use(express.urlencoded({extended: false}))
 app.use('/tasks', taskRoutes)
 app.use('/', authenicationRoutes)
+app.use('/users', userRoutes)
 
 const datastore = require('./src/datastore/datastore')
 
