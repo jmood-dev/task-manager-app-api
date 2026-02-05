@@ -1,36 +1,9 @@
-const TASKS = [
-  {
-    id: 1,
-    text: 'Review Intermediate JavaScript',
-    completed: false
-  },
-  {
-    id: 2,
-    text: 'Review React Router',
-    completed: true
-  },
-  {
-    id: 3,
-    text: 'Build Portfolio Project',
-    completed: false
-  },
-  {
-    id: 4,
-    text: 'Explore JS String methods',
-    completed: false
-  },
-  {
-    id: 5,
-    text: 'Review middleware',
-    completed: true
-  }
-]
-let taskCounter = TASKS.length + 1
+const datastore = require('../datastore/datastore')
 
-const getTasks = (req, res) => {
+const getTasks = async (req, res) => {
   const {searchText, completed} = req.query
 
-  let tasks = TASKS
+  let tasks = await datastore.loadResource("task")
 
   if (searchText) {
     tasks = tasks.filter(t => t.text.includes(searchText))
@@ -46,15 +19,15 @@ const getTasks = (req, res) => {
   })
 }
 
-const createTask = (req, res) => {
+const createTask = async (req, res) => {
   const {text} = req.body
 
   const newTask = {
-    id: taskCounter++,
+    id: crypto.randomUUID(),
     text,
     completed: false
   }
-  TASKS.push(newTask)
+  datastore.saveResource("task", newTask)
 
   res.json({
     status: 'SUCCESS',
@@ -62,11 +35,11 @@ const createTask = (req, res) => {
   })
 }
 
-const updateTask = (req, res) => {
+const updateTask = async (req, res) => {
   const {id} = req.params
   const {text, completed} = req.body
 
-  let existingTask = TASKS.find(t => t.id == id)
+  let existingTask = await datastore.loadResource("task", id)
   if (!existingTask) {
     return res.status(404).json({
       status: 'FAILED',
@@ -80,6 +53,7 @@ const updateTask = (req, res) => {
   if (completed != undefined) {
     existingTask.completed = completed == 'false' ? false : true
   }
+  await datastore.saveResource("task", existingTask)
 
   res.json({
     status: 'SUCCESS',
@@ -87,10 +61,11 @@ const updateTask = (req, res) => {
   })
 }
 
-const deleteTask = (req, res) => {
+const deleteTask = async (req, res) => {
   const {id} = req.params
 
-  let existingTaskIndex = TASKS.findIndex(t => t.id == id)
+  let tasks = await datastore.loadResource("task")
+  let existingTaskIndex = tasks.findIndex(t => t.id == id)
   if (existingTaskIndex < 0) {
     return res.status(404).json({
       status: 'FAILED',
@@ -98,7 +73,7 @@ const deleteTask = (req, res) => {
     })
   }
   
-  TASKS.splice(existingTaskIndex, 1)
+  datastore.deleteResource("task", id)
 
   res.json({
     status: 'SUCCESS',

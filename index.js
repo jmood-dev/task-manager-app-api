@@ -17,7 +17,7 @@ app.get('/', (req, res) => {
   })
 })
 
-app.get('/test', async (req, res) => {
+/*app.get('/test', async (req, res) => {
   await datastore.deleteResource("tasks", 2)
 
   const taskA = await datastore.get("tasks", null)
@@ -35,7 +35,7 @@ app.get('/test', async (req, res) => {
     status: 'TEST',
     now: new Date()
   })
-})
+})*/
 
 app.listen(3000, () => {
   console.log("Task Manager App is ready to use :)")

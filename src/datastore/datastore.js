@@ -1,14 +1,14 @@
 const fs = require('fs')
 const fsPromises = require('fs/promises')
 
-async function get(type, resourceId) {
+async function loadResource(type, resourceId) {
   const filePath = "data/" + type + ".json" //TODO: use OS-independent concatenation
   try {
     const data = JSON.parse(await fsPromises.readFile(filePath, 'utf-8'))
     if (!resourceId) { //return all users if a specific one is not requested
       return data
     }
-    const resource = data.find(d => d.resourceId == resourceId)
+    const resource = data.find(d => d.id == resourceId)
     return resource
   } catch (error) {
     //create new file if none exists
@@ -21,11 +21,11 @@ async function get(type, resourceId) {
   }
 }
 
-async function save(type, resource) {
+async function saveResource(type, resource) {
   const filePath = "data/" + type + ".json" //TODO: use OS-independent concatenation
   try {
     const data = JSON.parse(await fsPromises.readFile(filePath, 'utf-8'))
-    const savedResourceIndex = data.findIndex(d => d.resourceId == resource.resourceId)
+    const savedResourceIndex = data.findIndex(d => d.id == resource.id)
     if (savedResourceIndex >= 0) {
       data[savedResourceIndex] = resource
     } else {
@@ -46,7 +46,7 @@ async function deleteResource(type, resourceId) {
   const filePath = "data/" + type + ".json" //TODO: use OS-independent concatenation
   try {
     const data = JSON.parse(await fsPromises.readFile(filePath, 'utf-8'))
-    const savedResourceIndex = data.findIndex(d => d.resourceId == resourceId)
+    const savedResourceIndex = data.findIndex(d => d.id == resourceId)
     if (savedResourceIndex >= 0) {
       data.splice(savedResourceIndex, 1)
       await fsPromises.writeFile(filePath, JSON.stringify(data))
@@ -57,7 +57,7 @@ async function deleteResource(type, resourceId) {
 }
 
 module.exports = {
-  get,
-  save,
+  loadResource,
+  saveResource,
   deleteResource
 }
