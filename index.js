@@ -4,9 +4,11 @@ const express = require('express')
 const app = express()
 
 const taskRoutes = require('./src/routes/task')
+const authenicationRoutes = require('./src/routes/authentication')
 
 app.use(express.urlencoded({extended: false}))
 app.use('/tasks', taskRoutes)
+app.use('/', authenicationRoutes)
 
 const datastore = require('./src/datastore/datastore')
 
@@ -37,6 +39,20 @@ app.get('/', (req, res) => {
   })
 })*/
 
-app.listen(3000, () => {
+app.listen(3000, async () => {
+
+  let users = await datastore.loadResource("user")
+  let admin = users.find(u => u.username == "admin")
+  if (!admin) {
+    admin = {
+      id: crypto.randomUUID(),
+      username: "admin",
+      password: "admin",
+      name: "Admin",
+      lists: []
+    }
+    await datastore.saveResource("user", admin)
+  }
+
   console.log("Task Manager App is ready to use :)")
 })
