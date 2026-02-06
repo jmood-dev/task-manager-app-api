@@ -43,6 +43,48 @@ app.get('/', (req, res) => {
 
 app.listen(3000, async () => {
 
+  let permissions = await datastore.loadResource("permission")
+  let adminPermission = permissions.find(p => p.name == "Admin")
+  if (!adminPermission) {
+    adminPermission = {
+      id: crypto.randomUUID(),
+      name: "Admin",
+      resources: {
+        permission: {
+          get: "all",
+          create: "all",
+          update: "all",
+          delete: "all"
+        },
+        user: {
+          get: "all",
+          create: "all",
+          update: "all",
+          delete: "all"
+        },
+        list: {
+          get: "all",
+          create: "all",
+          update: "all",
+          delete: "all"
+        },
+        task: {
+          get: "all",
+          create: "all",
+          update: "all",
+          delete: "all"
+        },
+        item: {
+          get: "all",
+          create: "all",
+          update: "all",
+          delete: "all"
+        }
+      }
+    }
+    await datastore.saveResource("permission", adminPermission)
+  }
+
   let users = await datastore.loadResource("user")
   let admin = users.find(u => u.username == "admin")
   if (!admin) {
@@ -51,7 +93,8 @@ app.listen(3000, async () => {
       username: "admin",
       password: "admin",
       name: "Admin",
-      lists: []
+      lists: [],
+      permission: adminPermission.id
     }
     await datastore.saveResource("user", admin)
   }

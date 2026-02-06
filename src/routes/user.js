@@ -7,10 +7,11 @@ const {
   updateUser,
   deleteUser
 } = require('../controllers/user')
+const {validateUser} = require('../middleware/validateUser')
 
-router.get('/', getUser)
+router.get('/', validateUser, getUser)
 router.post('/', createUser)
-router.patch('/:id', updateUser)
-router.delete('/:id', deleteUser)
+router.patch('/:id', validateUser, updateUser)
+router.delete('/:id', validateUser, deleteUser)
 
 module.exports = router

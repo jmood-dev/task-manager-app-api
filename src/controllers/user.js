@@ -1,9 +1,22 @@
 const datastore = require('../datastore/datastore')
+const utils = require('../util/utils')
 
 const getUser = async (req, res) => {
+  const permissionLevel = await utils.getPermissionLevel(res.locals.loggedInUser, "user", "get")
+  if (permissionLevel == "none") {
+    return res.status(403).json({
+      status: 'FAILURE',
+      message: 'Not Authorized'
+    })
+  }
+
   const {id, username, name} = req.query
 
   let users = await datastore.loadResource("user")
+
+  if (permissionLevel == "mine") {
+    users = users.filter(u => u.id == res.locals.loggedInUser.id)
+  }
 
   if (id) {
     users = users.filter(u => u.id == id)
@@ -33,13 +46,56 @@ const createUser = async (req, res) => {
       message: 'That username is already in use.'
     })
   }
+
+  let permissions = await datastore.loadResource("permission")
+  let standardPermission = permissions.find(p => p.name == "Standard")
+  if (!standardPermission) {
+    standardPermission = {
+      id: crypto.randomUUID(),
+      name: "Standard",
+      resources: {
+        permission: {
+          get: "mine",
+          create: "none",
+          update: "none",
+          delete: "none"
+        },
+        user: {
+          get: "mine",
+          create: "all",
+          update: "mine",
+          delete: "mine"
+        },
+        list: {
+          get: "mine",
+          create: "mine",
+          update: "mine",
+          delete: "mine"
+        },
+        task: {
+          list: "mine",
+          create: "mine",
+          update: "mine",
+          delete: "mine"
+        },
+        item: {
+          list: "mine",
+          create: "mine",
+          update: "mine",
+          delete: "mine"
+        }
+      }
+    }
+    await datastore.saveResource("permission", standardPermission)
+  }
   
   const newUser = {
     id: crypto.randomUUID(),
     username,
     password,
     name,
-    lists: []
+    lists: [],
+    permission: standardPermission.id
   }
   datastore.saveResource("user", newUser)
 
@@ -50,6 +106,14 @@ const createUser = async (req, res) => {
 }
 
 const updateUser = async (req, res) => {
+  const permissionLevel = await utils.getPermissionLevel(res.locals.loggedInUser, "user", "update")
+  if (permissionLevel == "none") {
+    return res.status(403).json({
+      status: 'FAILURE',
+      message: 'Not Authorized'
+    })
+  }
+
   const {id} = req.params
   const {password, name} = req.body
 
@@ -58,6 +122,13 @@ const updateUser = async (req, res) => {
     return res.status(404).json({
       status: 'FAILED',
       message: 'User not found'
+    })
+  }
+
+  if (permissionLevel == "mine" && existingUser.id != res.locals.loggedInUser.id) {
+    return res.status(403).json({
+      status: 'FAILURE',
+      message: 'Not Authorized'
     })
   }
   
@@ -76,14 +147,29 @@ const updateUser = async (req, res) => {
 }
 
 const deleteUser = async (req, res) => {
+  const permissionLevel = await utils.getPermissionLevel(res.locals.loggedInUser, "user", "delete")
+  if (permissionLevel == "none") {
+    return res.status(403).json({
+      status: 'FAILURE',
+      message: 'Not Authorized'
+    })
+  }
+
   const {id} = req.params
 
   let users = await datastore.loadResource("user")
-  let existingUserIndex = users.findIndex(u => u.id == id)
-  if (existingUserIndex < 0) {
+  let existingUser = users.find(u => u.id == id)
+  if (existingUser < 0) {
     return res.status(404).json({
       status: 'FAILED',
       message: 'User not found'
+    })
+  }
+
+  if (permissionLevel == "mine" && existingUser.id != res.locals.loggedInUser.id) {
+    return res.status(403).json({
+      status: 'FAILURE',
+      message: 'Not Authorized'
     })
   }
   
@@ -91,7 +177,7 @@ const deleteUser = async (req, res) => {
 
   res.json({
     status: 'SUCCESS',
-    message: 'Task deleted successfully!'
+    message: 'User deleted successfully!'
   })
 }
 
