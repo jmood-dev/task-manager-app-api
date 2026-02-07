@@ -173,7 +173,11 @@ const deleteUser = async (req, res) => {
       message: 'Not Authorized'
     })
   }
+
+  const tokens = await datastore.loadResource("token")
+  const token = tokens.find(t => t.userId == id)
   
+  datastore.deleteResource("token", token.id)
   datastore.deleteResource("user", id)
 
   res.json({
