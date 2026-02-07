@@ -53,7 +53,7 @@ const createList = async (req, res) => {
     })
   }
 
-  const user = loggedInUser
+  let user = loggedInUser
   if (userId && userId != loggedInUser.id) {
     user = await datastore.loadResource("user", userId)
   }

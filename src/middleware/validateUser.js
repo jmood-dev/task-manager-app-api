@@ -11,6 +11,14 @@ const validateUser = async (req, res, next) => {
 
   const tokens = await datastore.loadResource("token")
   const token = tokens.find(t => t.id == tokenId)
+
+  if (!token) {
+    return res.status(401).json({
+      status: 'FAILED',
+      message: 'User is not logged in.'
+    })
+  }
+
   const users = await datastore.loadResource("user")
   const loggedInUser = users.find(u => u.id == token.userId)
 
