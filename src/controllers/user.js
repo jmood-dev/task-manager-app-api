@@ -73,13 +73,13 @@ const createUser = async (req, res) => {
           delete: "mine"
         },
         task: {
-          list: "mine",
+          get: "mine",
           create: "mine",
           update: "mine",
           delete: "mine"
         },
         item: {
-          list: "mine",
+          get: "mine",
           create: "mine",
           update: "mine",
           delete: "mine"
