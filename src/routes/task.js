@@ -7,11 +7,11 @@ const {
   updateTask,
   deleteTask
 } = require('../controllers/task')
-const {validateTask} = require('../middleware/validateTask')
+const {validateUser} = require('../middleware/validateUser')
 
-router.get('/', getTasks)
-router.post('/', validateTask, createTask)
-router.patch('/:id', validateTask, updateTask)
-router.delete('/:id', deleteTask)
+router.get('/', validateUser, getTasks)
+router.post('/', validateUser, createTask)
+router.patch('/:id', validateUser, updateTask)
+router.delete('/:id', validateUser, deleteTask)
 
 module.exports = router
