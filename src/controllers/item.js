@@ -96,7 +96,8 @@ const createItem = async (req, res) => {
 
   res.json({
     status: 'SUCCESS',
-    message: 'Item added successfully!'
+    message: 'Item added successfully!',
+    data: newItem.id
   })
 }
 

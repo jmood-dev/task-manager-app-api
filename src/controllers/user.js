@@ -101,7 +101,8 @@ const createUser = async (req, res) => {
 
   res.json({
     status: 'SUCCESS',
-    message: 'User created successfully!'
+    message: 'User created successfully!',
+    data: newUser.id
   })
 }
 

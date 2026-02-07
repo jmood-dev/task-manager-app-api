@@ -103,7 +103,8 @@ const createTask = async (req, res) => {
 
   res.json({
     status: 'SUCCESS',
-    message: 'Task added successfully!'
+    message: 'Task added successfully!',
+    data: newTask.id
   })
 }
 

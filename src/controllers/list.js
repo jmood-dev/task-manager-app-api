@@ -73,7 +73,8 @@ const createList = async (req, res) => {
 
   res.json({
     status: 'SUCCESS',
-    message: 'List added successfully!'
+    message: 'List added successfully!',
+    data: newList.id
   })
 }
 
